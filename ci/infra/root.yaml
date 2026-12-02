@@ -2500,6 +2500,8 @@ Resources:
         NodeVersion: "22"
         PackageName: "pn-pa-webapp"
         BaseDir: "packages/pn-pa-webapp"
+        CodeArtifactDomainName: !Ref "CodeArtifactDomainName"
+        CodeArtifactRepositoryName: !Ref "CodeArtifactRepositoryName"
       TimeoutInMinutes: 5
   PnPtSonar:
     Type: AWS::CloudFormation::Stack
@@ -2509,6 +2511,8 @@ Resources:
         GitHubProjectName: "pn-frontend"
         PackageName: "pn-pt-webapp"
         BaseDir: "packages/pn-pt-webapp"
+        CodeArtifactDomainName: !Ref "CodeArtifactDomainName"
+        CodeArtifactRepositoryName: !Ref "CodeArtifactRepositoryName"
       TimeoutInMinutes: 5
   PnPersonafisicaSonar:
     Type: AWS::CloudFormation::Stack
@@ -2519,6 +2523,8 @@ Resources:
         NodeVersion: "22"
         PackageName: "pn-personafisica-webapp"
         BaseDir: "packages/pn-personafisica-webapp"
+        CodeArtifactDomainName: !Ref "CodeArtifactDomainName"
+        CodeArtifactRepositoryName: !Ref "CodeArtifactRepositoryName"
       TimeoutInMinutes: 5
   PnPersonagiuridicaSonar:
     Type: AWS::CloudFormation::Stack
@@ -2529,6 +2535,8 @@ Resources:
         NodeVersion: "22"
         PackageName: "pn-personagiuridica-webapp"
         BaseDir: "packages/pn-personagiuridica-webapp"
+        CodeArtifactDomainName: !Ref "CodeArtifactDomainName"
+        CodeArtifactRepositoryName: !Ref "CodeArtifactRepositoryName"
       TimeoutInMinutes: 5
   PnPfLoginSonar:
     Type: AWS::CloudFormation::Stack
