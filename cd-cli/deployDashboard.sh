@@ -273,20 +273,28 @@ else
 fi
 
 CdcDashboardTemplate="pn-infra/runtime-infra/pn-cdc-consumer-dashboard.yaml"
-if [ -f "$CdcDashboardTemplate" ]; then
-    CdcStreamArn=$(jq -er '.CdcKinesisSourceStreamArn | strings | select(length > 0)' "$INFRA_ALL_OUTPUTS_FILE") || {
-        echo "Missing CdcKinesisSourceStreamArn in CORE infrastructure outputs" >&2
+CdcDashboardConfig="pn-infra/runtime-infra/pn-cdc-consumer-dashboard-${env_type}-cfg.json"
+if [ ! -f "$CdcDashboardTemplate" ] || [ ! -f "$CdcDashboardConfig" ]; then
+    echo "Skipped CDC consumer dashboard deploy: template or environment config not found"
+else
+    MonitoredKinesisStreamNames=$(jq -er '
+        .Parameters.MonitoredKinesisStreamNames
+        | if . == null then "" elif type == "string" then . else error("Expected a comma-separated string") end
+    ' "$CdcDashboardConfig") || {
+        echo "Invalid MonitoredKinesisStreamNames in ${CdcDashboardConfig}" >&2
         exit 1
     }
-    PostDeployRunId="${CODEBUILD_BUILD_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
 
-    aws ${aws_command_base_args} cloudformation deploy \
-        --stack-name "pn-cdc-consumer-dashboard-${env_type}" \
-        --capabilities CAPABILITY_AUTO_EXPAND \
-        --template-file "$CdcDashboardTemplate" \
-        --tags Microservice=pn-infra-monitoring \
-        --parameter-overrides "ProjectName=${project_name}" \
-          "CdcKinesisSourceStreamArn=${CdcStreamArn}" "PostDeployRunId=${PostDeployRunId}"
-else
-    echo "Skipped CDC consumer dashboard deploy"
+    if [[ "$MonitoredKinesisStreamNames" =~ [^[:space:]] ]]; then
+        PostDeployRunId="${CODEBUILD_BUILD_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
+        aws ${aws_command_base_args} cloudformation deploy \
+            --stack-name "pn-cdc-consumer-dashboard-${env_type}" \
+            --capabilities CAPABILITY_AUTO_EXPAND \
+            --template-file "$CdcDashboardTemplate" \
+            --tags Microservice=pn-infra-monitoring \
+            --parameter-overrides "MonitoredKinesisStreamNames=${MonitoredKinesisStreamNames}" \
+              "PostDeployRunId=${PostDeployRunId}"
+    else
+        echo "Skipped CDC consumer dashboard deploy: no monitored Kinesis streams configured"
+    fi
 fi
