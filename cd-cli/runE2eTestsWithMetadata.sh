@@ -5,7 +5,6 @@
 # Esegue i test Cucumber via Maven e scrive target/rae/run_metadata.json,
 # anche se i test falliscono.
 #
-# Env richiesto: ENV_NAME, TEST_SUITE (opzionale), MVN_PROPS.
 #
 set -uo pipefail
 
