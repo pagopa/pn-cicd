@@ -59,7 +59,7 @@ git checkout -b "${BRANCH}"
 git config user.name "${GIT_AUTHOR_NAME}"
 git config user.email "${GIT_AUTHOR_EMAIL}"
 git add -- "${OUTPUT_FILE}"
-git commit -m "chore(rae): [QA-19943] create analysis for ${SUITE} (${TIMESTAMP})"
+git commit -m "chore(rae): create analysis for ${SUITE} (${TIMESTAMP})"
 
 git -c credential.helper= \
   -c "credential.helper=!f() { echo username=x-access-token; echo password=\${GITHUB_TOKEN}; }; f" \
