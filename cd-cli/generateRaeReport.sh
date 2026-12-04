@@ -51,9 +51,13 @@ PYTHONPATH=tools/rae/rae_generator python3 -m rae_generator generate \
   --metadata "../${REPORT_DIR}/rae/run_metadata.json" \
   --output "${OUTPUT_FILE}"
 
+GH_USER="$(GH_TOKEN="${GITHUB_TOKEN}" gh api user)"
+GIT_AUTHOR_NAME="$(jq -r '.name // .login' <<< "${GH_USER}")"
+GIT_AUTHOR_EMAIL="$(jq -r '"\(.id)+\(.login)@users.noreply.github.com"' <<< "${GH_USER}")"
+
 git checkout -b "${BRANCH}"
-git config user.name "codebuild-rae-bot"
-git config user.email "rae-automation@pagopa.it"
+git config user.name "${GIT_AUTHOR_NAME}"
+git config user.email "${GIT_AUTHOR_EMAIL}"
 git add -- "${OUTPUT_FILE}"
 git commit -m "chore(rae): [QA-19943] create analysis for ${SUITE} (${TIMESTAMP})"
 
