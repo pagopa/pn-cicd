@@ -8676,12 +8676,12 @@ Resources:
 
                         cd pn-b2b-client
                         ./mvnw -f common/pom.xml clean install
-                        MAVEN_OPTS="-Xms1g -Xmx2g" ./mvnw \
-                          -DargLine="-Xms6g -Xmx10g -XX:+UseG1GC -XX:MaxGCPauseMillis=200" \
-                          -Dtest=it.pagopa.pn.cucumber.${TEST_SUITE:-NrtTest_${ENV_NAME}} \
-                          "${MVN_PROPS[@]}" \
-                          clean verify
+                        source ../pn-cicd/cd-cli/runE2eTestsWithMetadata.sh
                       '
+            post_build:
+              commands:
+                    - |
+                      bash pn-cicd/cd-cli/generateRaeReport.sh
           reports:
             reportGroup: #Cucumber reports from json plugin
               files:
@@ -8717,6 +8717,9 @@ Resources:
             Value: 'false'
           - Name: JAVA_OPTS
             Value: "-Xmx12g"
+          - Name: GENERATE_RAE
+            Type: PLAINTEXT
+            Value: 'false'
       VpcConfig:
         Fn::If:
           - HasE2EVPCConfig
