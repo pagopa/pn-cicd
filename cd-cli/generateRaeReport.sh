@@ -21,7 +21,17 @@ if [[ ! -s "${REPORT_DIR}/cucumber-report.json" ]]; then
   exit 0
 fi
 
-GITHUB_TOKEN="$(aws secretsmanager get-secret-value \
+set -e
+
+if ! command -v gh &> /dev/null; then
+  echo "### INSTALL gh CLI ###"
+  GH_CLI_VERSION="2.63.2"
+  curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_CLI_VERSION}/gh_${GH_CLI_VERSION}_linux_amd64.tar.gz" -o /tmp/gh.tar.gz
+  tar -xzf /tmp/gh.tar.gz -C /tmp
+  mv "/tmp/gh_${GH_CLI_VERSION}_linux_amd64/bin/gh" /usr/local/bin/gh
+fi
+
+export GITHUB_TOKEN="$(aws secretsmanager get-secret-value \
   --secret-id github-token --query SecretString --output text)"
 
 echo "### CLONE pn-b2b-client@develop (RAE generator + history) ###"
@@ -61,9 +71,8 @@ git config user.email "${GIT_AUTHOR_EMAIL}"
 git add -- "${OUTPUT_FILE}"
 git commit -m "chore(rae): create analysis for ${SUITE} (${TIMESTAMP})"
 
-git -c credential.helper= \
-  -c "credential.helper=!f() { echo username=x-access-token; echo password=\${GITHUB_TOKEN}; }; f" \
-  push origin "HEAD:refs/heads/${BRANCH}"
+git push "https://x-access-token:${GITHUB_TOKEN}@github.com/pagopa/pn-b2b-client" \
+  "HEAD:refs/heads/${BRANCH}"
 
 GH_TOKEN="${GITHUB_TOKEN}" gh pr create --draft --base develop --head "${BRANCH}" \
   --repo pagopa/pn-b2b-client \
