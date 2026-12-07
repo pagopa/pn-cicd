@@ -17,8 +17,8 @@ finish() {
   local end_ts
   end_ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   mkdir -p target/rae
-  jq -n --arg start "$START_TS" --arg end "$end_ts" --argjson status "$status" \
-    '{started_at: $start, finished_at: $end, exit_code: $status}' \
+  jq -n --arg start "$START_TS" --arg finished "$end_ts" --argjson status "$status" \
+    '{started_at: $start, finished_at: $finished, exit_code: $status}' \
     > target/rae/run_metadata.json
   return "$status"
 }
