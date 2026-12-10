@@ -8767,48 +8767,50 @@ Resources:
                   - update-locale LANG=it_IT.UTF-8
                   - export LANG=it_IT.UTF-8
                   - export LC_ALL=it_IT.UTF-8
+                  - echo "CLONE QE_SUIT REPOSITORY"
+                  - git clone --branch ${BRANCH_NAME} https://github.com/pagopa/qe_suit.git
+                  - echo "BUILD FRONTEND-E2E-FRAMEWORK"
+                  - (cd qe_suit/frontend-e2e-framework && bash ./mvnw -B -ntp clean install)
+                  - echo "BUILD COMMON"
+                  - (cd qe_suit/common && bash ./mvnw -B -ntp clean install)
               build:
                 commands:
-                    - |
-                      TOKEN_PF_DELEGANTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenPFDelegante' )
-                      TOKEN_PF_DELEGATO=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenPFDelegato' )
-                      TOKEN_PG_DELEGANTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenPGDelegante' )
-                      TOKEN_PG_DELEGATO=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenPGDelegato' )
-                      TOKEN_MITTENTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenMittente' )
-                      TOKEN_PF_COLOMBO=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenPfColombo' )
-                      TOKEN_RADDISTA1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eTokenRaddista1' )
-                      USERNAME_CESARE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameCesare' )
-                      PASSWORD_CESARE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordCesare' )
-                      USERNAME_LUCREZIA=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameLucrezia' )
-                      PASSWORD_LUCREZIA=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordLucrezia' )
-                      USERNAME_DANTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameDante' )
-                      PASSWORD_DANTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordDante' )
-                      USERNAME_PETRARCA=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernamePetrarca' )
-                      PASSWORD_PETRARCA=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordPetrarca' )
-                      USERNAME_MITTENTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameMittente' )
-                      PASSWORD_MITTENTE=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordMittente' )
-                      USERNAME_HELPDESK=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameHelpDesk' )
-                      PASSWORD_HELPDESK=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordHelpDesk' )
-                      USERNAME_MITTENTE_VIGGIU=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eUsernameMittenteViggiu' ) 
-                      PASSWORD_MITTENTE_VIGGIU=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordMittenteViggiu' )
-                      EXTERNAL_CHANNEL_URL=$(aws ssm get-parameters --names /pn-test-e2e/externalChannelsUrl --query "Parameters[*].Value" --output text)
-                      - |
-                      echo "CLONE E2E TEST REPOSITORY"
-                      echo "#####################"
-                      git clone -b ${BRANCH_NAME} https://github.com/pagopa/pn-frontend-e2e pn-frontend-e2e
-                      ( cd pn-frontend-e2e && ./mvnw clean test -Dcucumber.filter.tags=${TAG_TEST} -Dbrowser=chrome -Dheadless=true -Denvironment=${ENV_NAME} '-Dpn.bearer-token.tokentestPFDelegante=${TOKEN_PF_DELEGANTE}' '-Dpn.externalChannels.base-url=${EXTERNAL_CHANNEL_URL}' '-Dpn.user.mittenteViggiu=${USERNAME_MITTENTE_VIGGIU}' '-Dpn.pwd.mittenteViggiu=${PASSWORD_MITTENTE_VIGGIU}' '-Dpn.bearer-token.tokentestPFDelegato=${TOKEN_PF_DELEGATO}' '-Dpn.bearer-token.tokentestPGDelegante=${TOKEN_PG_DELEGANTE}' '-Dpn.bearer-token.tokentestPGDelegato=${TOKEN_PG_DELEGATO}' '-Dpn.bearer-token.tokentestMittente=${TOKEN_MITTENTE}' '-Dpn.bearer-token.tokentestPFColombo=${TOKEN_PF_COLOMBO}' '-Dpn.bearer-token.tokentestRaddista1=${TOKEN_RADDISTA1}' '-Dpn.user.cesare=${USERNAME_CESARE}' '-Dpn.pwd.cesare=${PASSWORD_CESARE}' '-Dpn.user.lucrezia=${USERNAME_LUCREZIA}' '-Dpn.pwd.lucrezia=${PASSWORD_LUCREZIA}' '-Dpn.user.dante=${USERNAME_DANTE}' '-Dpn.pwd.dante=${PASSWORD_DANTE}' '-Dpn.user.petrarca=${USERNAME_PETRARCA}' '-Dpn.pwd.petrarca=${PASSWORD_PETRARCA}' '-Dpn.user.mittente=${USERNAME_MITTENTE}' '-Dpn.pwd.mittente=${PASSWORD_MITTENTE}' '-Dpn.userTest.helpdesk=${USERNAME_HELPDESK}' '-Dpn.pwdTest.helpdesk=${PASSWORD_HELPDESK}' )
+                  - |
+                    TOKEN_SESSION_USER1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenUser1' )
+                    TOKEN_SESSION_USER2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenUser2' )
+                    PASSWORD_USER2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordUser2' )
+                    TOKEN_SESSION_IMPRESA1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenImpresa1' )
+                    TOKEN_SESSION_IMPRESA2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenImpresa2' )
+                    PASSWORD_IMPRESA2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordImpresa2' )
+                    TOKEN_SESSION_COMUNE1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenComune1' )
+                    PASSWORD_COMUNE1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2ePasswordComune1' )
+                    TOKEN_SESSION_COMUNE2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenComune2' )
+                    BEARER_TOKEN_BFF_API_TEST=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eBearerTokenBffApiTest' )
+                    GROUPS_API_KEY_COMUNE1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eGroupsApiKeyComune1' )
+                    DELIVERY_API_KEY_COMUNE1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eDeliveryApiKeyComune1' )
+                    TOKEN_SESSION_PT_1=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenPT1' )
+                    TOKEN_SESSION_PT_2=$( aws secretsmanager get-secret-value --secret-id secretsForTestsFE | jq '.SecretString' | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' | jq -r '.e2eSessionTokenPT2' )
+                    DELIVERY_TUNNEL=$(aws ssm get-parameter --name "/pn-test-e2e/deliveryUrl" --with-decryption --query "Parameter.Value" --output text)
+                    DELIVERY_PUSH_TUNNEL=$(aws ssm get-parameter --name "/pn-test-e2e/deliveryPushUrl" --with-decryption --query "Parameter.Value" --output text)
+                    EXTERNAL_CHANNEL_TUNNEL=$(aws ssm get-parameter --name "/pn-test-e2e/externalChannelsUrl" --with-decryption --query "Parameter.Value" --output text)
+                  - |
+                    echo "RUN SEND NRT STANDARD SUITE"
+                    echo "#####################"
+                    ( cd qe_suit/send && bash ./mvnw -B -ntp test -Dspring.profiles.active=${ENV_NAME} -Dtest=${JAVA_TEST_SUITE} '-Dpn.external.session-token.lucrezia=${TOKEN_SESSION_USER1}' '-Dpn.external.session-token.garibaldi=${TOKEN_SESSION_USER2}' '-Dpn.external.password.garibaldi=${PASSWORD_USER2}' '-Dpn.external.session-token.dantealighieri=${TOKEN_SESSION_IMPRESA1}' '-Dpn.external.session-token.lucioanneoseneca=${TOKEN_SESSION_IMPRESA2}' '-Dpn.external.password.lucioanneoseneca=${PASSWORD_IMPRESA2}' '-Dpn.external.session-token.grossini=${TOKEN_SESSION_COMUNE1}' '-Dpn.external.password.grossini=${PASSWORD_COMUNE1}' '-Dpn.external.session-token.albino63=${TOKEN_SESSION_COMUNE2}' '-Dpn.external.bearer-token.tokenBffApiTest=${BEARER_TOKEN_BFF_API_TEST}' '-Dpn.external.groups-api-key.grossini=${GROUPS_API_KEY_COMUNE1}' '-Dpn.external.delivery-api-key.grossini=${DELIVERY_API_KEY_COMUNE1}' '-Dpn.external.session-token.m.curie=${TOKEN_SESSION_PT_1}' '-Dpn.external.password.m.curie=${PASSWORD_IMPRESA2}' '-Dpn.external.password.albino63=${PASSWORD_IMPRESA2}' '-Dpn.external.password.dantealighieri=${PASSWORD_IMPRESA2}' '-Dpn.external.session-token.msisti=${TOKEN_SESSION_PT_2}' '-Dpn.external.password.msisti=${PASSWORD_IMPRESA2}' '-Ddelivery.tunnel.url=${DELIVERY_TUNNEL}' '-Ddelivery-push.tunnel.url=${DELIVERY_PUSH_TUNNEL}' '-Dexternal-channels.tunnel.url=${EXTERNAL_CHANNEL_TUNNEL}' )
             reports:
               reportGroup: #Cucumber reports from json plugin
                 files:
-                  - 'pn-frontend-e2e/target/cucumber-reports/report.json'
+                  - 'qe_suit/send/target/cucumber-reports/report.json'
                 file-format: CUCUMBERJSON #Type of the report, defaults to JUNITXML
             artifacts:
               files:
-                - 'pn-frontend-e2e/target/cucumber-reports/*'
-                - 'pn-frontend-e2e/target/surefire-reports/*'
-                - 'pn-frontend-e2e/logs/*'
+                - 'qe_suit/send/target/cucumber-reports/**/*'
+                - 'qe_suit/send/target/surefire-reports/**/*'
+                - 'qe_suit/send/target/contract-test/**/*'
+                - 'qe_suit/send/target/junit-platform-reports/**/*'
+                - 'qe_suit/send/target/logs/**/*'
               name: pn-RunFeE2eTestsCodeBuildProject/$CODEBUILD_BUILD_NUMBER
-              discard-paths: yes
+              discard-paths: no
             cache:
               paths:
                 - '/root/.m2/**/*'
@@ -8833,6 +8835,9 @@ Resources:
             - Name: TAG_TEST
               Type: PLAINTEXT
               Value: '@NRT'
+            - Name: JAVA_TEST_SUITE
+              Type: PLAINTEXT
+              Value: 'NrtStandardSuiteTest'
             - Name: CHROME_BUCKET_NAME
               Type: PLAINTEXT
               Value: !Ref CiArtifactBucketNameParam
