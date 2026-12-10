@@ -10,15 +10,17 @@ set -uo pipefail
 
 : "${ENV_NAME:?ENV_NAME deve essere valorizzato}"
 
-mkdir -p target/rae
 START_TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+START_EPOCH=$(date -u +%s)
 
 finish() {
   local status=$?
-  local end_ts
-  end_ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  jq -n --arg start "$START_TS" --arg end "$end_ts" --argjson status "$status" \
-    '{started_at: $start, finished_at: $end, exit_code: $status}' \
+  local duration_s durata
+  duration_s=$(( $(date -u +%s) - START_EPOCH ))
+  durata=$(printf '%02d:%02d:%02d' $((duration_s/3600)) $(((duration_s%3600)/60)) $((duration_s%60)))
+  mkdir -p target/rae
+  jq -n --arg data_ora "$START_TS" --arg durata "$durata" \
+    '{data_ora: $data_ora, durata: $durata}' \
     > target/rae/run_metadata.json
   return "$status"
 }
