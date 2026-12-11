@@ -29,6 +29,12 @@ Parameters:
     Type: String
     Description: Security group id 
     Default: sg-03a2c0bb8367596b2
+  CodeArtifactDomainName:
+    Type: String
+    Default: pn-develop-bootstrap-step-01-domain
+  CodeArtifactRepositoryName:
+    Type: String
+    Default: pn-develop-bootstrap-step-01-repo
 
 Conditions:
   HasBaseDir: !Not [!Equals [!Ref BaseDir, ""]]
@@ -69,6 +75,15 @@ Resources:
           - Name: PACKAGE_NAME
             Type: PLAINTEXT
             Value: !Sub "${PackageName}"
+          - Name: CODEARTIFACT_DOMAIN_NAME
+            Type: PLAINTEXT
+            Value: !Sub "${CodeArtifactDomainName}"
+          - Name: CODEARTIFACT_DOMAIN_FULL
+            Type: PLAINTEXT
+            Value: !Sub "${CodeArtifactDomainName}-${AWS::AccountId}.d.codeartifact.${AWS::Region}.${AWS::URLSuffix}"
+          - Name: CODEARTIFACT_REPO
+            Type: PLAINTEXT
+            Value: !Sub "${CodeArtifactRepositoryName}"
       Source:
         Type: GITHUB
         Location: !Sub "https://github.com/pagopa/${GitHubProjectName}"
