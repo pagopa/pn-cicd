@@ -205,8 +205,6 @@ Resources:
               - Sid: CodeArtifactPackage
                 Effect: Allow
                 Action:
-                  - codeartifact:PublishPackageVersion
-                  - codeartifact:PutPackageMetadata
                   - codeartifact:ReadFromRepository
                   - codeartifact:DescribePackageVersion
                   - "codeartifact:List*"
